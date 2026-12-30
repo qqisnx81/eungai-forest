@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eee9e2">
+<meta name="description" content="손끝으로 접고 펼치는 청첩장">
+<meta name="robots" content="noindex">
+<title>Invitation</title>
+<style>:root{color-scheme:light;--ink:#493d42;--muted:#81716f;--ivory:#f4efe9}
+*{box-sizing:border-box}
+html{background:#e8e2dc;scrollbar-gutter:stable;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.6 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 50% 18%,#fcfaf5 0,#efe9e1 55%,#e2dbd4 100%);min-height:100svh}
+main{width:min(100%,560px);margin:auto;min-height:100svh;padding:clamp(18px,4vh,40px) 14px max(20px,env(safe-area-inset-bottom));text-align:center}
+h1{font:italic 500 clamp(40px,11vw,65px)/1.05 "Palatino Linotype",Palatino,Georgia,serif;letter-spacing:-.04em;margin:4px 0 10px}
+.ornament{display:flex;align-items:center;justify-content:center;gap:10px;color:#9e8d81;margin-bottom:5px}.ornament:before,.ornament:after{content:"";width:37px;height:1px;background:#bfb0a4}
+.scene{position:relative;isolation:isolate;display:flex;justify-content:center;align-items:center;height:clamp(300px,65svh,650px);perspective:1300px;touch-action:pan-y;width:100%;margin:0 auto}
+.art{aspect-ratio:0.61;position:relative;height:100%;max-width:100%;width:auto;transform-style:preserve-3d;opacity:0;transition:opacity .2s;user-select:none;touch-action:pan-y}
+.art.ready{opacity:1}
+.card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.72,.26,1)}
+.art.show-back .card{transform:rotateY(180deg)}
+.panel{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.22,.7,.22,1)}
+#center{transform:translateZ(0)}
+#left,#right{transform:rotate3d(var(--axis,0,1,0),var(--angle,0deg));will-change:transform}
+.art.dragging .panel{transition:none}
+.face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none}
+.front{transform:translateZ(.3px)}
+.back{transform:rotateY(180deg) translateZ(.3px)}
+.face img{width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}
+.back img{transform:scaleX(-1)}
+.shadow{position:absolute;bottom:1%;left:32%;right:32%;height:2%;background:#85776d27;filter:blur(10px);border-radius:50%;z-index:-1}
+.hit{position:absolute;top:8%;bottom:3%;width:50%;background:transparent;border:0;touch-action:pan-y;cursor:grab;transform:translateZ(140px);z-index:10;outline:none}
+.hit:active{cursor:grabbing}.hit:focus-visible{outline:1px dashed #a48778;border-radius:30%}
+#leftHit{left:0}#rightHit{right:0}
+.art.show-back .hit{cursor:grab}
+.controls{margin:8px 0 0}
+#hint{font-size:14px;color:#77675f;min-height:25px;margin:0 0 12px;word-break:keep-all}
+.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+button{font:inherit;color:inherit}
+.primary,.secondary{border-radius:999px;padding:12px 20px;border:1px solid #ab998c;cursor:pointer;font-size:15px;min-height:46px}
+.primary{background:#6b5a55;color:white;box-shadow:0 3px 12px #48342e15}
+.secondary{background:#f8f4edc9;color:#65534d}
+.primary:hover{background:#53443f}.secondary:hover{background:white}
+button:focus-visible,a:focus-visible{outline:2px solid #9e8176;outline-offset:3px}
+button:disabled{opacity:.5;cursor:wait}
+.details{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .55s,opacity .4s}
+.details.visible{grid-template-rows:1fr;visibility:visible;opacity:1}
+.details>div{overflow:hidden;min-height:0;padding:0 26px}
+.details.visible>div{padding-top:27px}
+.details h2{font-size:21px;font-weight:500;margin:18px 0 16px;white-space:pre-line}
+.details strong{font:italic 26px Georgia,serif;display:block;color:#65534b}
+.details p{margin:10px 0 18px;font-size:15px;color:#70605b;white-space:pre-line}
+@media(max-width:600px){html{scrollbar-gutter:auto}}
+@media(max-height:660px){.scene{height:55svh;min-height:270px}main{padding-top:12px}h1{font-size:40px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="heading">Invitation</h1><div class="ornament" aria-hidden="true">✧</div></header>
+<section aria-label="접고 펼치는 양면 청첩장">
+<div class="scene"><div class="shadow" aria-hidden="true"></div><div class="art" id="art" aria-label="양면 종이 청첩장">
+<div class="card">
+ <div class="panel" id="center"><div class="face front"><img alt="" draggable="false"></div><div class="face back"><img alt="" draggable="false"></div></div>
+ <div class="panel" id="left"><div class="face front"><img alt="" draggable="false"></div><div class="face back"><img alt="" draggable="false"></div></div>
+ <div class="panel" id="right"><div class="face front"><img alt="" draggable="false"></div><div class="face back"><img alt="" draggable="false"></div></div>
+</div>
+<button class="hit" id="leftHit" type="button" aria-label="왼쪽 펼치기" aria-pressed="false"></button>
+<button class="hit" id="rightHit" type="button" aria-label="오른쪽 펼치기" aria-pressed="false"></button>
+</div></div>
+<div class="controls"><p id="hint" aria-live="polite">청첩장을 준비하고 있어요.</p><div class="actions"><button id="toggle" class="primary" type="button" aria-expanded="false" aria-controls="details">청첩장 펼치기</button><button id="view" class="secondary" type="button">뒷면 보기</button></div></div>
+</section>
+<section class="details" id="details" aria-hidden="true" inert><div><div class="ornament" aria-hidden="true">✧</div><h2 id="message"></h2><strong id="date"></strong><p id="location"></p></div></section>
+</main>
+<script>window.INVITATION={"artwork": "./artwork.png", "paperBorder": 1.2, "heading": "Invitation", "message": "소중한 분을 초대합니다.", "date": "20XX. XX. XX", "location": "예식 장소 · 오후 12시", "guide": "./guide.png"};</script>
+<script>(()=>{
+"use strict";
+const C=window.INVITATION, $=id=>document.getElementById(id);
+const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
+const load=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("이미지를 열지 못했습니다."));i.src=src;});
+const canvas=(w,h)=>{const c=document.createElement("canvas");c.width=Math.round(w);c.height=Math.round(h);return c;};
+const axisX=(a,y)=>a[0][0]+(a[1][0]-a[0][0])*(y-a[0][1])/(a[1][1]-a[0][1]);
+const norm=(p,w,h)=>[p[0]*w,p[1]*h];
+function solve3(M,Y){
+ const m=M.map((row,i)=>[...row,Y[i]]);
+ for(let i=0;i<3;i++){
+  let r=i;for(let j=i+1;j<3;j++)if(Math.abs(m[j][i])>Math.abs(m[r][i]))r=j;
+  [m[i],m[r]]=[m[r],m[i]];const d=m[i][i];if(Math.abs(d)<1e-9)throw Error("접힘선이 겹칩니다.");
+  for(let k=i;k<4;k++)m[i][k]/=d;
+  for(let j=0;j<3;j++)if(j!==i){const v=m[j][i];for(let k=i;k<4;k++)m[j][k]-=v*m[i][k];}
+ }
+ return m.map(r=>r[3]);
+}
+function affine(source,target){
+ const M=Array.from({length:3},()=>[0,0,0]), X=[0,0,0],Y=[0,0,0];
+ source.forEach(([x,y],i)=>{const v=[x,y,1];for(let a=0;a<3;a++){X[a]+=v[a]*target[i][0];Y[a]+=v[a]*target[i][1];for(let b=0;b<3;b++)M[a][b]+=v[a]*v[b];}});
+ const [a,c,e]=solve3(M,X),[b,d,f]=solve3(M,Y);return[a,b,c,d,e,f];
+}
+// White, opaque sketches are treated as paper, with exterior white removed.
+// Transparent artwork uses its supplied alpha exactly.
+function tile(img,x,w,h){
+ const c=canvas(w,h),ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,x,0,w,h,0,0,w,h);
+ const data=ctx.getImageData(0,0,w,h),d=data.data,n=w*h;
+ let trans=0;for(let i=0;i<n;i++)if(d[i*4+3]<16)trans++;
+ if(trans>n*.01)return c;
+ // Remove thin image/screenshot border at the top or bottom.
+ for(const y of [...Array(Math.min(12,h)).keys(),...Array.from({length:Math.min(12,h)},(_,i)=>h-1-i)]){
+  let count=0;for(let i=0;i<w;i++){const k=(y*w+i)*4;if(Math.min(d[k],d[k+1],d[k+2])<170)count++;}
+  if(count>w*.65)for(let i=0;i<w;i++){const k=(y*w+i)*4;d[k]=d[k+1]=d[k+2]=255;}
+ }
+ // Dilate ink slightly to close tiny outline gaps, flood-fill outside only.
+ const radius=Math.max(1,Math.min(3,Math.round(w/500))), wall=new Uint8Array(n),ink=new Uint8Array(n);
+ for(let i=0;i<n;i++){const k=i*4;if(Math.min(d[k],d[k+1],d[k+2])<220)ink[i]=1;}
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(ink[y*w+x]){
+  for(let yy=Math.max(0,y-radius);yy<=Math.min(h-1,y+radius);yy++)
+   wall.fill(1,yy*w+Math.max(0,x-radius),yy*w+Math.min(w-1,x+radius)+1);
+ }
+ const seen=new Uint8Array(n),queue=new Int32Array(n);let head=0,tail=0;
+ const add=i=>{if(!wall[i]&&!seen[i]){seen[i]=1;queue[tail++]=i;}};
+ for(let x=0;x<w;x++){add(x);add((h-1)*w+x);}
+ for(let y=0;y<h;y++){add(y*w);add(y*w+w-1);}
+ while(head<tail){const i=queue[head++],x=i%w;if(x>0)add(i-1);if(x<w-1)add(i+1);if(i>=w)add(i-w);if(i<n-w)add(i+w);}
+ for(let i=0;i<n;i++)if(seen[i])d[i*4+3]=0;
+ ctx.putImageData(data,0,0);return c;
+}
+function bounds(c){
+ const w=c.width,h=c.height,d=c.getContext("2d").getImageData(0,0,w,h).data;
+ let minX=w,maxX=0,minY=h,maxY=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>30){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
+ if(minX>maxX)throw Error("그림 영역을 찾지 못했습니다.");
+ const m=Math.round(Math.min(w,h)*.025);
+ const x=Math.max(0,minX-m),y=Math.max(0,minY-m);return{x,y,w:Math.min(w,maxX+m+1)-x,h:Math.min(h,maxY+m+1)-y};
+}
+// Both faces use a single opaque paper shape: union of the aligned alpha
+// silhouettes, rounded outward by the selected white margin. Interior holes
+// are filled, while exterior-connected gaps remain open like a die-cut card.
+function sharedPaper(front,rear,radius){
+ const w=front.width,h=front.height,n=w*h,mask=canvas(w,h),mc=mask.getContext("2d",{willReadFrequently:true});
+ mc.drawImage(front,0,0);mc.drawImage(rear,0,0);
+ const data=mc.getImageData(0,0,w,h),pixels=data.data,dist=new Float32Array(n),diag=Math.SQRT2,INF=1e6;
+ for(let i=0;i<n;i++)dist[i]=pixels[i*4+3]>20?0:INF;
+ // Rounded dilation, O(pixels) rather than a slow brush per pixel.
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=y*w+x;let v=dist[i];
+  if(x>0)v=Math.min(v,dist[i-1]+1);
+  if(y>0){v=Math.min(v,dist[i-w]+1);if(x>0)v=Math.min(v,dist[i-w-1]+diag);if(x<w-1)v=Math.min(v,dist[i-w+1]+diag);}
+  dist[i]=v;
+ }
+ for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){
+  const i=y*w+x;let v=dist[i];
+  if(x<w-1)v=Math.min(v,dist[i+1]+1);
+  if(y<h-1){v=Math.min(v,dist[i+w]+1);if(x>0)v=Math.min(v,dist[i+w-1]+diag);if(x<w-1)v=Math.min(v,dist[i+w+1]+diag);}
+  dist[i]=v;
+ }
+ const outside=new Uint8Array(n),queue=new Int32Array(n);let head=0,tail=0;
+ const add=i=>{if(!outside[i]&&dist[i]>radius){outside[i]=1;queue[tail++]=i;}};
+ for(let x=0;x<w;x++){add(x);add((h-1)*w+x);}
+ for(let y=0;y<h;y++){add(y*w);add(y*w+w-1);}
+ while(head<tail){const i=queue[head++],x=i%w;if(x>0)add(i-1);if(x<w-1)add(i+1);if(i>=w)add(i-w);if(i<n-w)add(i+w);}
+ for(let i=0;i<n;i++){
+  const k=i*4;pixels[k]=pixels[k+1]=pixels[k+2]=255;
+  pixels[k+3]=outside[i]?Math.round(clamp(radius+.7-dist[i])*255):255;
+ }
+ mc.putImageData(data,0,0);
+ function compose(art){
+  const c=canvas(w,h),ctx=c.getContext("2d");
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.drawImage(art,0,0);
+  ctx.globalCompositeOperation="destination-in";ctx.drawImage(mask,0,0);
+  return c;
+ }
+ return [compose(front),compose(rear)];
+}
+function percent(x,max){return (x/max*100).toFixed(4)+"%";}
+function poly(points,w,h){return "polygon("+points.map(([x,y])=>percent(x,w)+" "+percent(y,h)).join(",")+")";}
+function lineFit(pts,x0,w,h){
+ if(pts.length<20)throw Error("빨간 선 4개를 찾지 못했어요. 선은 #FF0000으로 각각 구분되게 3px 이상 그려 주세요.");
+ let min=Infinity,max=-Infinity,sx=0,sy=0,syy=0,sxy=0;
+ for(const [x,y] of pts){min=Math.min(min,y);max=Math.max(max,y);sx+=x;sy+=y;syy+=y*y;sxy+=x*y;}
+ if(max-min<h*.06)throw Error("빨간 접힘선이 너무 짧아요. 각 축을 길게 표시해 주세요.");
+ const n=pts.length,m=(sxy-sx*sy/n)/(syy-sy*sy/n),b=(sx-m*sy)/n;
+ return [[(m*min+b-x0)/w,min/h],[(m*max+b-x0)/w,max/h]];
+}
+function detectGuide(img){
+ const scale=Math.min(1,1800/img.height,2400/img.width),c=document.createElement("canvas");
+ c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+ const w=c.width,h=c.height,ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0,w,h);
+ const d=ctx.getImageData(0,0,w,h).data, sides=[[],[]];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=(y*w+x)*4,r=d[k],g=d[k+1],b=d[k+2];if(d[k+3]>100&&r>135&&r-g>70&&r-b>55){sides[x<w/2?0:1].push([x,y]);}}
+ // Split each half into two robust column clusters instead of assuming quarter positions.
+ const lines=sides.map((pts,side)=>{
+  if(pts.length<40)throw Error("앞면과 뒷면에 빨간 선을 두 개씩 표시해 주세요.");
+  let a=Infinity,b=-Infinity;for(const p of pts){a=Math.min(a,p[0]);b=Math.max(b,p[0]);}
+  for(let i=0;i<20;i++){let sa=0,sb=0,na=0,nb=0;for(const p of pts){if(Math.abs(p[0]-a)<Math.abs(p[0]-b)){sa+=p[0];na++;}else{sb+=p[0];nb++;}}if(!na||!nb)throw Error("접힘선 두 개가 겹치거나 하나가 없습니다.");a=sa/na;b=sb/nb;}
+  const groups=[[],[]];for(const p of pts)groups[Math.abs(p[0]-a)<Math.abs(p[0]-b)?0:1].push(p);
+  return groups.map(p=>lineFit(p,side*w/2,w/2,h));
+ });
+ return{front:lines[0],back:lines[1]};
+}
+function fresh(src){
+ if(!src||src.startsWith("data:")||location.protocol==="file:")return src;
+ const url=new URL(src,document.baseURI);url.searchParams.set("v",Date.now());return url.href;
+}
+async function prepare(){
+ if(C.guide&&location.protocol==="file:")throw Error("로컬 미리보기는 editor.html을 열어 주세요. 이 페이지는 GitHub Pages에서 동작합니다.");
+ const [img,guide]=await Promise.all([load(fresh(C.artwork)).catch(()=>{throw Error("artwork.png를 찾을 수 없습니다. index.html과 같은 폴더에 넣어 주세요.");}),C.guide?load(fresh(C.guide)).catch(()=>{throw Error("guide.png를 찾을 수 없습니다. index.html과 같은 폴더에 넣어 주세요.");}):null]);
+ const foldAxes=guide?detectGuide(guide):C.axes;
+ // The left half is front; the right half is back when viewed from behind.
+ const rawW=Math.floor(img.width/2),rawH=img.height;
+ // Limit texture work on mobile while retaining quality.
+ const scale=Math.min(1,1500/rawH,1100/rawW);
+ const full=canvas(Math.round(rawW*scale)*2,Math.round(rawH*scale));full.getContext("2d").drawImage(img,0,0,full.width,full.height);
+ const w=full.width/2,h=full.height;
+ const front=tile(full,0,w,h),rear=tile(full,w,w,h);
+ const F=foldAxes.front.map(line=>line.map(p=>norm(p,w,h))),B=foldAxes.back.map(line=>line.map(p=>norm(p,w,h)));
+ const src=[...B[1],...B[0]],target=[...F[0],...F[1]];
+ const [a,b,c,d,e,f]=affine(src,target);
+ const frontBounds=bounds(front),rearBounds=bounds(rear);
+ // Align both drawings, and leave enough room around their union for white paper.
+ const rearCorners=[[rearBounds.x,rearBounds.y],[rearBounds.x+rearBounds.w,rearBounds.y],[rearBounds.x,rearBounds.y+rearBounds.h],[rearBounds.x+rearBounds.w,rearBounds.y+rearBounds.h]].map(([x,y])=>[a*x+c*y+e,b*x+d*y+f]);
+ const border=clamp(Number.isFinite(Number(C.paperBorder))?Number(C.paperBorder):1.2,0,3);
+ const radius=Math.max(0,Math.round(h*border/100)),pad=radius+4;
+ const x=Math.floor(Math.min(frontBounds.x,...rearCorners.map(p=>p[0])))-pad,y=Math.floor(Math.min(frontBounds.y,...rearCorners.map(p=>p[1])))-pad;
+ const crop={x,y,w:Math.ceil(Math.max(frontBounds.x+frontBounds.w,...rearCorners.map(p=>p[0])))-x+pad,h:Math.ceil(Math.max(frontBounds.y+frontBounds.h,...rearCorners.map(p=>p[1])))-y+pad};
+ const fr=canvas(crop.w,crop.h),bk=canvas(crop.w,crop.h);
+ fr.getContext("2d").drawImage(front,-crop.x,-crop.y);
+ const bc=bk.getContext("2d");
+ bc.setTransform(a,b,c,d,e-crop.x,f-crop.y);bc.drawImage(rear,0,0);bc.setTransform(1,0,0,1,0,0);
+ const W=fr.width,H=fr.height,L=F[0].map(([x,y])=>[x-crop.x,y-crop.y]),R=F[1].map(([x,y])=>[x-crop.x,y-crop.y]);
+ const l0=axisX(L,0),l1=axisX(L,H),r0=axisX(R,0),r1=axisX(R,H);
+ if(l0>=r0||l1>=r1)throw Error("접힘선이 서로 교차합니다. 가이드를 다시 확인해 주세요.");
+ const polys={
+  left:[[0,0],[l0,0],[l1,H],[0,H]],
+  center:[[l0,0],[r0,0],[r1,H],[l1,H]],
+  right:[[r0,0],[W,0],[W,H],[r1,H]]
+ };
+ const art=$("art");art.style.aspectRatio=W+"/"+H;art.style.setProperty("--ratio",String(W/H));
+ const scene=art.parentElement;
+ function resize(){const width=Math.min(scene.clientWidth,scene.clientHeight*W/H);art.style.width=width+"px";art.style.height=width*H/W+"px";}
+ new ResizeObserver(resize).observe(scene);resize();
+ const [paperFront,paperRear]=sharedPaper(fr,bk,radius);
+ const frontURL=paperFront.toDataURL("image/png"),backURL=paperRear.toDataURL("image/png");
+ for(const part of ["left","center","right"]){
+  const panel=$(part),clip=poly(polys[part],W,H);
+  panel.querySelector(".front").style.clipPath=clip;
+  // Back face is mirrored in its own plane, then rotated 180° around Y.
+  const rearPoly=polys[part].map(([x,y])=>[W-x,y]);
+  const rearFace=panel.querySelector(".back");rearFace.style.clipPath=poly(rearPoly,W,H);
+  const frontImg=panel.querySelector(".front img"),rearImg=rearFace.querySelector("img");
+  frontImg.src=frontURL;rearImg.src=backURL;
+ }
+ const aL=[L[1][0]-L[0][0],L[1][1]-L[0][1]],aR=[R[1][0]-R[0][0],R[1][1]-R[0][1]];
+ const axes={left:{p:L[0],v:aL},right:{p:R[0],v:aR}};
+ for(const side of ["left","right"]){
+  const a=axes[side],len=Math.hypot(...a.v),n=a.v.map(v=>v/len);
+  $(side).style.transformOrigin=percent(a.p[0],W)+" "+percent(a.p[1],H);
+  $(side).style.setProperty("--axis",n[0]+","+n[1]+",0");
+ }
+ $("art").classList.add("ready");
+ let progress={left:0,right:0},back=false,drag=null,ignoreClick=false;
+ // Switching the view never changes the two physical fold angles.
+ const physical=visual=>back?(visual==="left"?"right":"left"):visual;
+ function render(){
+  for(const side of ["left","right"]){
+   const angle=(side==="left"?1:-1)*176*(1-progress[side]);$(side).style.setProperty("--angle",angle+"deg");
+  }
+  for(const visual of ["left","right"]){
+   const isOpen=progress[physical(visual)]>.5,hit=$(visual+"Hit");hit.setAttribute("aria-pressed",String(isOpen));hit.setAttribute("aria-label",(visual==="left"?"왼쪽":"오른쪽")+(isOpen?" 접기":" 펼치기"));
+  }
+  const open=progress.left===1&&progress.right===1,closed=progress.left===0&&progress.right===0;
+  $("art").classList.toggle("show-back",back);$("art").classList.toggle("dragging",!!drag);
+  $("view").textContent=back?"앞면 보기":"뒷면 보기";
+  $("view").setAttribute("aria-pressed",String(back));
+  $("toggle").textContent=open?"다시 접기":"청첩장 펼치기";
+  $("toggle").setAttribute("aria-expanded",String(open&&!back));
+  const gesture=open?"양쪽을 안으로 밀거나 터치하면 다시 접혀요.":closed?"좌우 날개를 터치하거나 바깥으로 밀어 보세요.":"나머지 날개도 펼쳐 보세요.";
+  $("hint").textContent=drag?"":(back?"뒷면 · ":"")+gesture;
+  $("details").classList.toggle("visible",open&&!back);$("details").inert=!(open&&!back);$("details").setAttribute("aria-hidden",String(!(open&&!back)));
+ }
+ function flip(visual){const side=physical(visual);progress[side]=progress[side]>.5?0:1;render();}
+ $("toggle").onclick=()=>{const v=progress.left===1&&progress.right===1?0:1;progress.left=progress.right=v;render();};
+ $("view").onclick=()=>{back=!back;render();};
+ for(const visual of ["left","right"]){
+  const hit=$(visual+"Hit");hit.onclick=()=>{if(!ignoreClick)flip(visual);ignoreClick=false;};
+  hit.onpointerdown=e=>{if(e.button!==0)return;ignoreClick=false;const side=physical(visual);drag={visual,side,x:e.clientX,y:e.clientY,id:e.pointerId,start:progress[side],moved:false};hit.setPointerCapture(e.pointerId);};
+  hit.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;const dx=(e.clientX-drag.x)*(drag.visual==="left"?-1:1);if(!drag.moved&&(Math.abs(dx)<8||Math.abs(e.clientY-drag.y)>Math.abs(dx)*1.2))return;drag.moved=true;progress[drag.side]=clamp(drag.start+dx/Math.max(50,art.clientWidth*.23));render();};
+  const end=(e,cancel=false)=>{if(!drag||drag.id!==e.pointerId)return;const dx=(e.clientX-drag.x)*(drag.visual==="left"?-1:1);if(drag.moved){progress[drag.side]=cancel?drag.start:Math.abs(dx)>20?(dx>0?1:0):Math.round(progress[drag.side]);ignoreClick=true;}drag=null;render();};
+  hit.onpointerup=e=>end(e);hit.onpointercancel=e=>end(e,true);
+ }
+ render();
+}
+$("heading").textContent=C.heading||"Invitation";$("message").textContent=C.message||"소중한 분을 초대합니다.";
+$("date").textContent=C.date||"20XX. XX. XX";$("location").textContent=C.location||"예식 장소";
+$("toggle").disabled=$("view").disabled=true;
+prepare().then(()=>{$("toggle").disabled=$("view").disabled=false;}).catch(e=>{$("hint").textContent=e.message;console.error(e);});
+})();
+</script>
+</body></html>
