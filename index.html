@@ -16,15 +16,15 @@ h1{font:italic 500 clamp(40px,11vw,65px)/1.05 "Palatino Linotype",Palatino,Georg
 .scene{position:relative;isolation:isolate;display:flex;justify-content:center;align-items:center;height:clamp(300px,65svh,650px);perspective:1300px;touch-action:pan-y;width:100%;margin:0 auto}
 .art{aspect-ratio:0.61;position:relative;height:100%;max-width:100%;width:auto;transform-style:preserve-3d;opacity:0;transition:opacity .2s;user-select:none;touch-action:pan-y}
 .art.ready{opacity:1}
-.card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.72,.26,1)}
+.card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .64s cubic-bezier(.5,.04,.5,.96)}
 .art.show-back .card{transform:rotateY(180deg)}
-.panel{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.22,.7,.22,1)}
+.panel{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .52s cubic-bezier(.5,.04,.5,.96)}
 #center{transform:translateZ(0)}
 #left,#right{transform:rotate3d(var(--axis,0,1,0),var(--angle,0deg));will-change:transform}
 .art.dragging .panel{transition:none}
 .face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none}
-.front{transform:translateZ(.3px)}
-.back{transform:rotateY(180deg) translateZ(.3px)}
+.front{transform:translateZ(.08px)}
+.back{transform:rotateY(180deg) translateZ(.08px)}
 .face img{width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}
 .back img{transform:scaleX(-1)}
 .shadow{position:absolute;bottom:1%;left:32%;right:32%;height:2%;background:#85776d27;filter:blur(10px);border-radius:50%;z-index:-1}
@@ -71,7 +71,7 @@ button:disabled{opacity:.5;cursor:wait}
 </section>
 <section class="details" id="details" aria-hidden="true" inert><div><div class="ornament" aria-hidden="true">✧</div><h2 id="message"></h2><strong id="date"></strong><p id="location"></p></div></section>
 </main>
-<script>window.INVITATION={"artwork": "./artwork.png", "paperBorder": 1.2, "heading": "Invitation", "message": "소중한 분을 초대합니다.", "date": "20XX. XX. XX", "location": "예식 장소 · 오후 12시", "guide": "./guide.png"};</script>
+<script>window.INVITATION={"artwork": "./artwork.png", "paperBorder": 0, "heading": "Invitation", "message": "소중한 분을 초대합니다.", "date": "20XX. XX. XX", "location": "예식 장소 · 오후 12시", "guide": "./guide.png"};</script>
 <script>(()=>{
 "use strict";
 const C=window.INVITATION, $=id=>document.getElementById(id);
@@ -215,7 +215,7 @@ async function prepare(){
  const frontBounds=bounds(front),rearBounds=bounds(rear);
  // Align both drawings, and leave enough room around their union for white paper.
  const rearCorners=[[rearBounds.x,rearBounds.y],[rearBounds.x+rearBounds.w,rearBounds.y],[rearBounds.x,rearBounds.y+rearBounds.h],[rearBounds.x+rearBounds.w,rearBounds.y+rearBounds.h]].map(([x,y])=>[a*x+c*y+e,b*x+d*y+f]);
- const border=clamp(Number.isFinite(Number(C.paperBorder))?Number(C.paperBorder):1.2,0,3);
+ const border=clamp(Number.isFinite(Number(C.paperBorder))?Number(C.paperBorder):0,0,3);
  const radius=Math.max(0,Math.round(h*border/100)),pad=radius+4;
  const x=Math.floor(Math.min(frontBounds.x,...rearCorners.map(p=>p[0])))-pad,y=Math.floor(Math.min(frontBounds.y,...rearCorners.map(p=>p[1])))-pad;
  const crop={x,y,w:Math.ceil(Math.max(frontBounds.x+frontBounds.w,...rearCorners.map(p=>p[0])))-x+pad,h:Math.ceil(Math.max(frontBounds.y+frontBounds.h,...rearCorners.map(p=>p[1])))-y+pad};
@@ -235,7 +235,9 @@ async function prepare(){
  const scene=art.parentElement;
  function resize(){const width=Math.min(scene.clientWidth,scene.clientHeight*W/H);art.style.width=width+"px";art.style.height=width*H/W+"px";}
  new ResizeObserver(resize).observe(scene);resize();
- const [paperFront,paperRear]=sharedPaper(fr,bk,radius);
+ // No common silhouette in borderless mode: the two transparent faces are independent.
+ // The 3D backface switch happens when the panel is nearly edge-on.
+ const [paperFront,paperRear]=border>0?sharedPaper(fr,bk,radius):[fr,bk];
  const frontURL=paperFront.toDataURL("image/png"),backURL=paperRear.toDataURL("image/png");
  for(const part of ["left","center","right"]){
   const panel=$(part),clip=poly(polys[part],W,H);
