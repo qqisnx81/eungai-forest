@@ -21,10 +21,10 @@ body{grid-template-rows:1fr auto;padding-bottom:calc(16px + env(safe-area-inset-
 .art.ready{visibility:visible}
 .card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .65s ease-in-out}
 .art.show-back .card{transform:rotateY(180deg)}
-.panel{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .48s ease-in-out}
+.panel{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .68s cubic-bezier(.35,0,.25,1)}
 .card,.panel,.face,.face img{pointer-events:none}
 #center{transform:translateZ(0)}
-#left,#right{transform:translateZ(var(--lift,0px)) rotate3d(var(--axis,0,1,0),var(--angle,0deg));will-change:transform}
+#left,#right{will-change:transform}
 .art.dragging .panel{transition:none}
 .face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .front{transform:translateZ(.08px)}
@@ -64,8 +64,8 @@ function percent(x,max){return (x/max*100).toFixed(5)+"%";}
 function poly(points,w,h){return "polygon("+points.map(([x,y])=>percent(x,w)+" "+percent(y,h)).join(",")+")";}
 function prepare(){
  const W=1748,H=2362;
- const l0=674,l1=l0,r0=1158,r1=r0;
- const L=[[l0,0],[l1,H]],R=[[r0,0],[r1,H]];
+ const l0=662,l1=l0,r0=1170,r1=r0;
+
  const polys={
   left:[[0,0],[l0,0],[l1,H],[0,H]],
   center:[[l0,0],[r0,0],[r1,H],[l1,H]],
@@ -76,30 +76,25 @@ function prepare(){
  function resize(){const width=Math.min(scene.clientWidth,scene.clientHeight*W/H);art.style.width=width+"px";art.style.height=width*H/W+"px";}
  new ResizeObserver(resize).observe(scene);resize();
  for(const part of ["left","center","right"]){
-  const panel=$(part),clip=poly(polys[part],W,H);
+  const panel=$(part),outline=part==="center"?[[l0-5,0],[r0+5,0],[r1+5,H],[l1-5,H]]:polys[part];
+  const clip=poly(outline,W,H);
   panel.querySelector(".front").style.clipPath=clip;
-  const rearPoly=polys[part].map(([x,y])=>[W-x,y]);
+  const rearPoly=outline.map(([x,y])=>[W-x,y]);
   const rearFace=panel.querySelector(".back");rearFace.style.clipPath=poly(rearPoly,W,H);
   const frontImg=panel.querySelector(".front img"),rearImg=rearFace.querySelector("img");
   frontImg.src=rearImg.src="./artwork.png";
   frontImg.style.width="200%";
   frontImg.style.left="0";
-  const [start,end]=({right:[1748,2337],center:[2337,2859],left:[2859,3496]})[part];
-  const x=W-polys[part][1][0],width=polys[part][1][0]-polys[part][0][0];
-  const scale=width/(end-start);
-  rearImg.style.width=percent(3496*scale,W);
-  rearImg.style.left=percent(x-start*scale,W);
+  rearImg.style.width="200%";
+  rearImg.style.left="-100%";
+
  }
- const aL=[L[1][0]-L[0][0],L[1][1]-L[0][1]],aR=[R[1][0]-R[0][0],R[1][1]-R[0][1]];
- const axes={left:{p:L[0],v:aL},right:{p:R[0],v:aR}};
- for(const side of ["left","right"]){
-  const a=axes[side],len=Math.hypot(...a.v),n=a.v.map(v=>v/len);
-  $(side).style.transformOrigin=percent(a.p[0],W)+" "+percent(a.p[1],H);
-  $(side).style.setProperty("--axis",n[0]+","+n[1]+",0");
- }
+ $("left").style.transformOrigin=percent(l0,W)+" 50%";
+ $("right").style.transformOrigin=percent(r0,W)+" 50%";
  $("art").classList.add("ready");
  let progress={left:0,right:0},back=false,drag=null,ignoreClick=false,busy=false;
- let order=["left","right"];
+ const foldedOrder=["right","left"];
+ let order=[...foldedOrder];
  const physical=visual=>back?(visual==="left"?"right":"left"):visual;
  const putOnTop=side=>{order=order.filter(x=>x!==side);order.push(side);};
  const above=side=>{
@@ -112,9 +107,10 @@ function prepare(){
    const fold=1-progress[side];
    const degree=(side==="left"?1:-1)*180*fold;
    const lift=(0.9+order.indexOf(side)*2.6)*fold;
-   $(side).style.setProperty("--angle",degree+"deg");
-   $(side).style.setProperty("--lift",lift+"px");
+   $(side).style.transform="translateZ("+lift+"px) rotateY("+degree+"deg)";
   }
+  art.classList.toggle("dragging",drag?.mode==="horizontal");
+  if(drag?.mode==="horizontal")return;
   for(const visual of ["left","center","right"]){
    const part=visual==="center"?"center":physical(visual),hit=$(visual+"Hit");
    const points=back?polys[part].map(([x,y])=>[W-x,y]):polys[part];
@@ -137,7 +133,7 @@ function prepare(){
   if(progress[side]===target)return;
   if(target===0)putOnTop(side);
   progress[side]=target;render();
-  await pause(510);
+  await pause(700);
  }
  function run(action){
   if(busy||drag)return;
@@ -155,8 +151,13 @@ function prepare(){
  function toggleAll(){
   run(async()=>{
    const open=progress.left===1&&progress.right===1;
-   const sides=open?[physical("left"),physical("right")]:[...order].reverse();
-   for(const side of sides)await animateWing(side,open?0:1);
+   const sides=open?foldedOrder:[...order].reverse();
+   const target=open?0:1;
+   const moving=sides.filter(side=>progress[side]!==target);
+   await Promise.all(moving.map(async(side,index)=>{
+    if(index)await pause(330);
+    await animateWing(side,target);
+   }));
   });
  }
  function turnOver(){
@@ -220,8 +221,15 @@ function prepare(){
    const target=cancel?d.start:Math.abs(dx)>20?(dx>0?1:0):Math.round(progress[d.side]);
    if(cancel||target===d.start)order=d.order;
    if(target===0&&d.start===1&&!cancel)putOnTop(d.side);
+   const duration=Math.round(680*Math.sqrt(Math.abs(target-progress[d.side])));
+   $(d.side).style.transitionDuration=duration+"ms";
+   $(d.side).style.transitionTimingFunction="cubic-bezier(.18,.55,.28,1)";
    progress[d.side]=target;
-   busy=true;render();pause(510).then(()=>{busy=false;render();});
+   busy=true;render();pause(duration+20).then(()=>{
+    $(d.side).style.transitionDuration="";
+    $(d.side).style.transitionTimingFunction="";
+    busy=false;render();
+   });
   };
   hit.onpointerup=e=>end(e);hit.onpointercancel=e=>end(e,true);
  }
