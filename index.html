@@ -1,111 +1,58 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#eee9e2">
-<meta name="description" content="손끝으로 접고 펼치는 청첩장">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Invitation</title>
-<style>:root{color-scheme:light;--ink:#493d42;--muted:#81716f;--ivory:#f4efe9}
+<title>은가이의 숲</title>
+<style>
 *{box-sizing:border-box}
-html{background:#e8e2dc;scrollbar-gutter:stable;-webkit-tap-highlight-color:transparent}
-body{margin:0;font:16px/1.6 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 50% 18%,#fcfaf5 0,#efe9e1 55%,#e2dbd4 100%);min-height:100svh}
-main{width:min(100%,560px);margin:auto;min-height:100svh;padding:clamp(18px,4vh,40px) 14px max(20px,env(safe-area-inset-bottom));text-align:center}
-h1{font:italic 500 clamp(40px,11vw,65px)/1.05 "Palatino Linotype",Palatino,Georgia,serif;letter-spacing:-.04em;margin:4px 0 10px}
-.ornament{display:flex;align-items:center;justify-content:center;gap:10px;color:#9e8d81;margin-bottom:5px}.ornament:before,.ornament:after{content:"";width:37px;height:1px;background:#bfb0a4}
-.scene{position:relative;isolation:isolate;display:flex;justify-content:center;align-items:center;height:clamp(300px,65svh,650px);perspective:1300px;touch-action:pan-y;width:100%;margin:0 auto}
-.art{aspect-ratio:0.61;position:relative;height:100%;max-width:100%;width:auto;transform-style:preserve-3d;opacity:0;transition:opacity .2s;user-select:none;touch-action:pan-y}
-.art.ready{opacity:1}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f4efe9;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+body{display:grid;place-items:center;min-height:100svh}
+.scene{width:min(calc(100vw - 24px),720px);height:calc(100svh - 32px);position:relative;display:flex;align-items:center;justify-content:center;perspective:1300px;touch-action:none}
+.art{position:relative;transform-style:preserve-3d;visibility:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.art.ready{visibility:visible}
 .card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .65s ease-in-out}
 .art.show-back .card{transform:rotateY(180deg)}
 .panel{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .48s ease-in-out}
+.card,.panel,.face,.face img{pointer-events:none}
 #center{transform:translateZ(0)}
 #left,#right{transform:translateZ(var(--lift,0px)) rotate3d(var(--axis,0,1,0),var(--angle,0deg));will-change:transform}
 .art.dragging .panel{transition:none}
-.face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none}
+.face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .front{transform:translateZ(.08px)}
 .back{transform:rotateY(180deg) translateZ(.08px)}
-.face img{width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}
+.face img{width:100%;height:100%;object-fit:fill;display:block}
 .back img{transform:scaleX(-1)}
-.shadow{position:absolute;bottom:1%;left:32%;right:32%;height:2%;background:#85776d27;filter:blur(10px);border-radius:50%;z-index:-1}
-.hit{position:absolute;top:8%;bottom:3%;width:50%;background:transparent;border:0;touch-action:pan-y;cursor:grab;transform:translateZ(140px);z-index:10;outline:none}
-.hit:active{cursor:grabbing}.hit:focus-visible{outline:1px dashed #a48778;border-radius:30%}
-#leftHit{left:0}#rightHit{right:0}
-.art.show-back .hit{cursor:grab}
-.controls{margin:8px 0 0}
-#hint{font-size:14px;color:#77675f;min-height:25px;margin:0 0 12px;word-break:keep-all}
-.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
-button{font:inherit;color:inherit}
-.primary,.secondary{border-radius:999px;padding:12px 20px;border:1px solid #ab998c;cursor:pointer;font-size:15px;min-height:46px}
-.primary{background:#6b5a55;color:white;box-shadow:0 3px 12px #48342e15}
-.secondary{background:#f8f4edc9;color:#65534d}
-.primary:hover{background:#53443f}.secondary:hover{background:white}
-button:focus-visible,a:focus-visible{outline:2px solid #9e8176;outline-offset:3px}
-button:disabled{opacity:.5;cursor:wait}
-.details{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .55s,opacity .4s}
-.details.visible{grid-template-rows:1fr;visibility:visible;opacity:1}
-.details>div{overflow:hidden;min-height:0;padding:0 26px}
-.details.visible>div{padding-top:27px}
-.details h2{font-size:21px;font-weight:500;margin:18px 0 16px;white-space:pre-line}
-.details strong{font:italic 26px Georgia,serif;display:block;color:#65534b}
-.details p{margin:10px 0 18px;font-size:15px;color:#70605b;white-space:pre-line}
-@media(max-width:600px){html{scrollbar-gutter:auto}}
-@media(max-height:660px){.scene{height:55svh;min-height:270px}main{padding-top:12px}h1{font-size:40px}}
+.hit{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;padding:0;touch-action:none;cursor:grab;z-index:10;outline:none}
+.hit:active{cursor:grabbing}
+.hit:focus-visible{outline:1px dashed #a48778}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<main>
-<header><h1 id="heading">Invitation</h1><div class="ornament" aria-hidden="true">✧</div></header>
-<section aria-label="접고 펼치는 양면 청첩장">
-<div class="scene"><div class="shadow" aria-hidden="true"></div><div class="art" id="art" aria-label="양면 종이 청첩장">
+<main class="scene">
+<div class="art" id="art" aria-label="양면 종이 청첩장">
 <div class="card">
  <div class="panel" id="center"><div class="face front"><img alt="" draggable="false"></div><div class="face back"><img alt="" draggable="false"></div></div>
  <div class="panel" id="left"><div class="face front"><img alt="" draggable="false"></div><div class="face back"><img alt="" draggable="false"></div></div>
  <div class="panel" id="right"><div class="face front"><img alt="" draggable="false"></div><div class="face back"><img alt="" draggable="false"></div></div>
 </div>
-<button class="hit" id="leftHit" type="button" aria-label="왼쪽 펼치기" aria-pressed="false"></button>
-<button class="hit" id="rightHit" type="button" aria-label="오른쪽 펼치기" aria-pressed="false"></button>
-</div></div>
-<div class="controls"><p id="hint" aria-live="polite">청첩장을 준비하고 있어요.</p><div class="actions"><button id="toggle" class="primary" type="button" aria-expanded="false" aria-controls="details">청첩장 펼치기</button><button id="view" class="secondary" type="button">뒷면 보기</button></div></div>
-</section>
-<section class="details" id="details" aria-hidden="true" inert><div><div class="ornament" aria-hidden="true">✧</div><h2 id="message"></h2><strong id="date"></strong><p id="location"></p></div></section>
+<button class="hit" id="leftHit" type="button" aria-label="왼쪽 펼치기"></button>
+<button class="hit" id="centerHit" type="button" aria-label="전체 펼치기" aria-keyshortcuts="F"></button>
+<button class="hit" id="rightHit" type="button" aria-label="오른쪽 펼치기"></button>
+</div>
 </main>
-<script>window.INVITATION={"artwork": "./artwork.png", "paperBorder": 0, "heading": "Invitation", "message": "소중한 분을 초대합니다.", "date": "20XX. XX. XX", "location": "예식 장소 · 오후 12시", "guide": "./guide.png"};</script>
 <script>(()=>{
 "use strict";
-const C=window.INVITATION, $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);
 const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
 const load=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("이미지를 열지 못했습니다."));i.src=src;});
 const canvas=(w,h)=>{const c=document.createElement("canvas");c.width=Math.round(w);c.height=Math.round(h);return c;};
 const axisX=(a,y)=>a[0][0]+(a[1][0]-a[0][0])*(y-a[0][1])/(a[1][1]-a[0][1]);
 const norm=(p,w,h)=>[p[0]*w,p[1]*h];
-// White, opaque sketches are treated as paper, with exterior white removed.
-// Transparent artwork uses its supplied alpha exactly.
 function tile(img,x,w,h){
- const c=canvas(w,h),ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,x,0,w,h,0,0,w,h);
- const data=ctx.getImageData(0,0,w,h),d=data.data,n=w*h;
- let trans=0;for(let i=0;i<n;i++)if(d[i*4+3]<16)trans++;
- if(trans>n*.01)return c;
- // Remove thin image/screenshot border at the top or bottom.
- for(const y of [...Array(Math.min(12,h)).keys(),...Array.from({length:Math.min(12,h)},(_,i)=>h-1-i)]){
-  let count=0;for(let i=0;i<w;i++){const k=(y*w+i)*4;if(Math.min(d[k],d[k+1],d[k+2])<170)count++;}
-  if(count>w*.65)for(let i=0;i<w;i++){const k=(y*w+i)*4;d[k]=d[k+1]=d[k+2]=255;}
- }
- // Dilate ink slightly to close tiny outline gaps, flood-fill outside only.
- const radius=Math.max(1,Math.min(3,Math.round(w/500))), wall=new Uint8Array(n),ink=new Uint8Array(n);
- for(let i=0;i<n;i++){const k=i*4;if(Math.min(d[k],d[k+1],d[k+2])<220)ink[i]=1;}
- for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(ink[y*w+x]){
-  for(let yy=Math.max(0,y-radius);yy<=Math.min(h-1,y+radius);yy++)
-   wall.fill(1,yy*w+Math.max(0,x-radius),yy*w+Math.min(w-1,x+radius)+1);
- }
- const seen=new Uint8Array(n),queue=new Int32Array(n);let head=0,tail=0;
- const add=i=>{if(!wall[i]&&!seen[i]){seen[i]=1;queue[tail++]=i;}};
- for(let x=0;x<w;x++){add(x);add((h-1)*w+x);}
- for(let y=0;y<h;y++){add(y*w);add(y*w+w-1);}
- while(head<tail){const i=queue[head++],x=i%w;if(x>0)add(i-1);if(x<w-1)add(i+1);if(i>=w)add(i-w);if(i<n-w)add(i+w);}
- for(let i=0;i<n;i++)if(seen[i])d[i*4+3]=0;
- ctx.putImageData(data,0,0);return c;
+ const c=canvas(w,h);c.getContext("2d").drawImage(img,x,0,w,h,0,0,w,h);return c;
 }
 function bounds(c){
  const w=c.width,h=c.height,d=c.getContext("2d").getImageData(0,0,w,h).data;
@@ -113,45 +60,6 @@ function bounds(c){
  if(minX>maxX)throw Error("그림 영역을 찾지 못했습니다.");
  const m=Math.round(Math.min(w,h)*.025);
  const x=Math.max(0,minX-m),y=Math.max(0,minY-m);return{x,y,w:Math.min(w,maxX+m+1)-x,h:Math.min(h,maxY+m+1)-y};
-}
-// Both faces use a single opaque paper shape: union of the aligned alpha
-// silhouettes, rounded outward by the selected white margin. Interior holes
-// are filled, while exterior-connected gaps remain open like a die-cut card.
-function sharedPaper(front,rear,radius){
- const w=front.width,h=front.height,n=w*h,mask=canvas(w,h),mc=mask.getContext("2d",{willReadFrequently:true});
- mc.drawImage(front,0,0);mc.drawImage(rear,0,0);
- const data=mc.getImageData(0,0,w,h),pixels=data.data,dist=new Float32Array(n),diag=Math.SQRT2,INF=1e6;
- for(let i=0;i<n;i++)dist[i]=pixels[i*4+3]>20?0:INF;
- // Rounded dilation, O(pixels) rather than a slow brush per pixel.
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const i=y*w+x;let v=dist[i];
-  if(x>0)v=Math.min(v,dist[i-1]+1);
-  if(y>0){v=Math.min(v,dist[i-w]+1);if(x>0)v=Math.min(v,dist[i-w-1]+diag);if(x<w-1)v=Math.min(v,dist[i-w+1]+diag);}
-  dist[i]=v;
- }
- for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){
-  const i=y*w+x;let v=dist[i];
-  if(x<w-1)v=Math.min(v,dist[i+1]+1);
-  if(y<h-1){v=Math.min(v,dist[i+w]+1);if(x>0)v=Math.min(v,dist[i+w-1]+diag);if(x<w-1)v=Math.min(v,dist[i+w+1]+diag);}
-  dist[i]=v;
- }
- const outside=new Uint8Array(n),queue=new Int32Array(n);let head=0,tail=0;
- const add=i=>{if(!outside[i]&&dist[i]>radius){outside[i]=1;queue[tail++]=i;}};
- for(let x=0;x<w;x++){add(x);add((h-1)*w+x);}
- for(let y=0;y<h;y++){add(y*w);add(y*w+w-1);}
- while(head<tail){const i=queue[head++],x=i%w;if(x>0)add(i-1);if(x<w-1)add(i+1);if(i>=w)add(i-w);if(i<n-w)add(i+w);}
- for(let i=0;i<n;i++){
-  const k=i*4;pixels[k]=pixels[k+1]=pixels[k+2]=255;
-  pixels[k+3]=outside[i]?Math.round(clamp(radius+.7-dist[i])*255):255;
- }
- mc.putImageData(data,0,0);
- function compose(art){
-  const c=canvas(w,h),ctx=c.getContext("2d");
-  ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.drawImage(art,0,0);
-  ctx.globalCompositeOperation="destination-in";ctx.drawImage(mask,0,0);
-  return c;
- }
- return [compose(front),compose(rear)];
 }
 function percent(x,max){return (x/max*100).toFixed(4)+"%";}
 function poly(points,w,h){return "polygon("+points.map(([x,y])=>percent(x,w)+" "+percent(y,h)).join(",")+")";}
@@ -184,9 +92,8 @@ function fresh(src){
  const url=new URL(src,document.baseURI);url.searchParams.set("v",Date.now());return url.href;
 }
 async function prepare(){
- if(C.guide&&location.protocol==="file:")throw Error("로컬 미리보기는 editor.html을 열어 주세요. 이 페이지는 GitHub Pages에서 동작합니다.");
- const [img,guide]=await Promise.all([load(fresh(C.artwork)).catch(()=>{throw Error("artwork.png를 찾을 수 없습니다. index.html과 같은 폴더에 넣어 주세요.");}),C.guide?load(fresh(C.guide)).catch(()=>{throw Error("guide.png를 찾을 수 없습니다. index.html과 같은 폴더에 넣어 주세요.");}):null]);
- const foldAxes=guide?detectGuide(guide):C.axes;
+ const [img,guide]=await Promise.all([load(fresh("./artwork.png")),load(fresh("./guide.png"))]);
+ const foldAxes=detectGuide(guide);
  // The left half is front; the right half is back when viewed from behind.
  const rawW=Math.floor(img.width/2),rawH=img.height;
  // Limit texture work on mobile while retaining quality.
@@ -200,10 +107,9 @@ async function prepare(){
  // are the physical axes and are therefore shared by the rear.
  const [a,b,c,d,e,f]=[-1,0,0,1,w,0];
  const frontBounds=bounds(front),rearBounds=bounds(rear);
- // Align both drawings, and leave enough room around their union for white paper.
+ // Crop the two aligned faces to their combined bounds.
  const rearCorners=[[rearBounds.x,rearBounds.y],[rearBounds.x+rearBounds.w,rearBounds.y],[rearBounds.x,rearBounds.y+rearBounds.h],[rearBounds.x+rearBounds.w,rearBounds.y+rearBounds.h]].map(([x,y])=>[a*x+c*y+e,b*x+d*y+f]);
- const border=clamp(Number.isFinite(Number(C.paperBorder))?Number(C.paperBorder):0,0,3);
- const radius=Math.max(0,Math.round(h*border/100)),pad=radius+4;
+ const pad=4;
  const x=Math.floor(Math.min(frontBounds.x,...rearCorners.map(p=>p[0])))-pad,y=Math.floor(Math.min(frontBounds.y,...rearCorners.map(p=>p[1])))-pad;
  const crop={x,y,w:Math.ceil(Math.max(frontBounds.x+frontBounds.w,...rearCorners.map(p=>p[0])))-x+pad,h:Math.ceil(Math.max(frontBounds.y+frontBounds.h,...rearCorners.map(p=>p[1])))-y+pad};
  const fr=canvas(crop.w,crop.h),bk=canvas(crop.w,crop.h);
@@ -218,13 +124,12 @@ async function prepare(){
   center:[[l0,0],[r0,0],[r1,H],[l1,H]],
   right:[[r0,0],[W,0],[W,H],[r1,H]]
  };
- const art=$("art");art.style.aspectRatio=W+"/"+H;art.style.setProperty("--ratio",String(W/H));
+ const art=$("art");art.style.aspectRatio=W+"/"+H;
  const scene=art.parentElement;
  function resize(){const width=Math.min(scene.clientWidth,scene.clientHeight*W/H);art.style.width=width+"px";art.style.height=width*H/W+"px";}
  new ResizeObserver(resize).observe(scene);resize();
  // Preserve both artwork surfaces. No silhouette merge or simulated transition.
- const [paperFront,paperRear]=border>0?sharedPaper(fr,bk,radius):[fr,bk];
- const frontURL=paperFront.toDataURL("image/png"),backURL=paperRear.toDataURL("image/png");
+ const frontURL=fr.toDataURL("image/png"),backURL=bk.toDataURL("image/png");
  for(const part of ["left","center","right"]){
   const panel=$(part),clip=poly(polys[part],W,H);
   panel.querySelector(".front").style.clipPath=clip;
@@ -275,27 +180,24 @@ async function prepare(){
    const degree=(side==="left"?1:-1)*180*(1-progress[side]);
    // A real flat 180° fold, plus a tiny physical thickness between
    // paper layers. The world-space depth reverses naturally from behind.
-   const lift=(order.indexOf(side)+1)*1.35*(1-progress[side]);
+   const lift=(0.9+order.indexOf(side)*2.6)*(1-progress[side]);
    $(side).style.setProperty("--angle",degree+"deg");
    $(side).style.setProperty("--lift",lift+"px");
    $(side).dataset.foldLayer=String(order.indexOf(side)+1);
   }
-  for(const visual of ["left","right"]){
-   const isOpen=progress[physical(visual)]>.5,hit=$(visual+"Hit");
-   hit.setAttribute("aria-pressed",String(isOpen));
-   hit.setAttribute("aria-label",(visual==="left"?"왼쪽":"오른쪽")+(isOpen?" 접기":" 펼치기"));
+  for(const visual of ["left","center","right"]){
+   const part=visual==="center"?"center":physical(visual),hit=$(visual+"Hit");
+   const points=back?polys[part].map(([x,y])=>[W-x,y]):polys[part];
+   hit.style.clipPath=poly(points,W,H);
+   if(visual!=="center"){
+    const isOpen=progress[part]>.5;
+    hit.setAttribute("aria-pressed",String(isOpen));
+    hit.setAttribute("aria-label", (visual==="left"?"왼쪽":"오른쪽")+(isOpen?" 접기":" 펼치기"));
+   }else hit.setAttribute("aria-label",progress.left===1&&progress.right===1?"전체 접기":"전체 펼치기");
   }
-  const open=progress.left===1&&progress.right===1,closed=progress.left===0&&progress.right===0;
-  $("art").classList.toggle("show-back",back);$("art").classList.toggle("dragging",!!drag);
-  $("art").setAttribute("aria-busy",String(busy));
-  $("view").textContent=back?"앞면 보기":"뒷면 보기";
-  $("view").setAttribute("aria-pressed",String(back));
-  $("toggle").textContent=open?"다시 접기":"청첩장 펼치기";
-  $("toggle").setAttribute("aria-expanded",String(open&&!back));
-  const gesture=open?"좌우 날개를 하나씩 접어 보세요.":closed?"겹친 날개는 위쪽부터 펼쳐 보세요.":"나머지 날개도 펼쳐 보세요.";
-  $("hint").textContent=drag?"":(back?"뒷면 · ":"")+gesture;
-  $("details").classList.toggle("visible",open&&!back);$("details").inert=!(open&&!back);$("details").setAttribute("aria-hidden",String(!(open&&!back)));
-  $("view").disabled=busy||!!drag;$("toggle").disabled=busy||!!drag;
+  art.classList.toggle("show-back",back);
+  art.classList.toggle("dragging",drag?.mode==="horizontal");
+  art.setAttribute("aria-busy",String(busy));
  }
  const reduced=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  const pause=ms=>new Promise(resolve=>setTimeout(resolve,reduced()?0:ms));
@@ -318,53 +220,80 @@ async function prepare(){
    await animateWing(side,target);
   });
  }
- $("toggle").onclick=()=>run(async()=>{
-  const allOpen=progress.left===1&&progress.right===1;
-  // Fold one by one; unfolding reverses the physical stack order.
-  const sides=allOpen?[physical("left"),physical("right")]:[...order].reverse();
-  for(const side of sides)await animateWing(side,allOpen?0:1);
+ function toggleAll(){
+  run(async()=>{
+   const open=progress.left===1&&progress.right===1;
+   const sides=open?[physical("left"),physical("right")]:[...order].reverse();
+   for(const side of sides)await animateWing(side,open?0:1);
+  });
+ }
+ function turnOver(){
+  run(async()=>{back=!back;render();await pause(670);});
+ }
+ art.addEventListener("keydown",e=>{
+  if(e.key.toLowerCase()==="f"){e.preventDefault();turnOver();}
  });
- $("view").onclick=()=>{if(busy||drag)return;back=!back;render();};
- for(const visual of ["left","right"]){
+ for(const visual of ["left","center","right"]){
   const hit=$(visual+"Hit");
-  hit.onclick=()=>{if(!ignoreClick&&!busy)flip(visual);ignoreClick=false;};
+  hit.onclick=()=>{
+   if(!ignoreClick&&!busy){
+    if(visual==="center")toggleAll();else flip(visual);
+   }
+   ignoreClick=false;
+  };
   hit.onpointerdown=e=>{
    if(e.button!==0||busy||drag)return;
    ignoreClick=false;
-   const requested=physical(visual),side=above(requested)||requested;
-   drag={visual,side,x:e.clientX,y:e.clientY,id:e.pointerId,start:progress[side],order:[...order],moved:false};
+   drag={visual,x:e.clientX,y:e.clientY,id:e.pointerId,order:[...order],mode:null};
    hit.setPointerCapture(e.pointerId);
   };
   hit.onpointermove=e=>{
    if(!drag||drag.id!==e.pointerId)return;
-   const dx=(e.clientX-drag.x)*(drag.visual==="left"?-1:1);
-   if(!drag.moved){
-    if(Math.abs(dx)<8||Math.abs(e.clientY-drag.y)>Math.abs(dx)*1.2)return;
-    drag.moved=true;
+   const d=drag,dx=e.clientX-d.x,dy=e.clientY-d.y;
+   if(!d.mode){
+    if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+    if(Math.abs(dy)>Math.abs(dx)*1.2){d.mode="vertical";return;}
+    if(Math.abs(dx)<Math.abs(dy))return;
+    d.mode="horizontal";
+    if(visual==="center"){
+     const folded=[...order].reverse().find(side=>progress[side]<1);
+     d.side=folded||physical(dx>0?"left":"right");
+     d.direction=(folded?1:-1)*Math.sign(dx);
+    }else{
+     const requested=physical(visual);
+     d.side=above(requested)||requested;
+     d.direction=visual==="left"?-1:1;
+    }
+    d.start=progress[d.side];
    }
-   const next=clamp(drag.start+dx/Math.max(50,art.clientWidth*.23));
-   if(drag.start===1&&next<1&&!drag.stacked){putOnTop(drag.side);drag.stacked=true;}
-   progress[drag.side]=next;render();
+   if(d.mode!=="horizontal")return;
+   const next=clamp(d.start+dx*d.direction/Math.max(50,art.clientWidth*.23));
+   if(d.start===1&&next<1&&!d.stacked){putOnTop(d.side);d.stacked=true;}
+   progress[d.side]=next;render();
   };
   const end=(e,cancel=false)=>{
    if(!drag||drag.id!==e.pointerId)return;
    const d=drag;drag=null;
-   if(!d.moved){render();return;}
-   const dx=(e.clientX-d.x)*(d.visual==="left"?-1:1);
+   if(!d.mode){ignoreClick=cancel;render();return;}
+   ignoreClick=true;
+   if(d.mode==="vertical"){
+    if(!cancel&&Math.abs(e.clientY-d.y)>35)turnOver();
+    else render();
+    return;
+   }
+   const dx=(e.clientX-d.x)*d.direction;
    const target=cancel?d.start:Math.abs(dx)>20?(dx>0?1:0):Math.round(progress[d.side]);
    if(cancel||target===d.start)order=d.order;
    if(target===0&&d.start===1&&!cancel)putOnTop(d.side);
-   progress[d.side]=target;ignoreClick=true;
+   progress[d.side]=target;
    busy=true;render();pause(510).then(()=>{busy=false;render();});
   };
   hit.onpointerup=e=>end(e);hit.onpointercancel=e=>end(e,true);
  }
  render();
 }
-$("heading").textContent=C.heading||"Invitation";$("message").textContent=C.message||"소중한 분을 초대합니다.";
-$("date").textContent=C.date||"20XX. XX. XX";$("location").textContent=C.location||"예식 장소";
-$("toggle").disabled=$("view").disabled=true;
-prepare().then(()=>{$("toggle").disabled=$("view").disabled=false;}).catch(e=>{$("hint").textContent=e.message;console.error(e);});
+prepare().catch(e=>console.error(e));
 })();
 </script>
-</body></html>
+</body>
+</html>
