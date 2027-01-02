@@ -1,15 +1,22 @@
-<!DOCTYPE html>
-<html lang="ko">
+﻿<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>은가이의 숲</title>
+<title>은밀한 모략가</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f4efe9;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 body{display:grid;place-items:center;min-height:100svh}
-.scene{width:min(calc(100vw - 24px),720px);height:calc(100svh - 32px);position:relative;display:flex;align-items:center;justify-content:center;perspective:1300px;touch-action:none}
+.scene{width:min(calc(100vw - 24px),720px);height:calc(100svh - 94px - env(safe-area-inset-bottom));position:relative;display:flex;align-items:center;justify-content:center;perspective:1300px;touch-action:none}
+body{grid-template-rows:1fr auto;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.turn{display:flex;align-items:center;gap:10px;padding:9px 21px;border:1px solid #cebdb2;border-radius:40px;background:#fffcf8;color:#523f44;box-shadow:0 4px 14px #65443312;font:600 14px system-ui;cursor:pointer;transition:background .2s}
+.turn svg{color:#976361;transition:transform .3s}
+.turn:hover{background:#fbe6df}
+.turn:hover svg{transform:rotate(-15deg)}
+.turn:focus-visible{outline:2px solid #976361;outline-offset:3px}
+.turn[aria-disabled=true]{cursor:wait}
 .art{position:relative;transform-style:preserve-3d;visibility:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
 .art.ready{visibility:visible}
 .card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .65s ease-in-out}
@@ -22,7 +29,7 @@ body{display:grid;place-items:center;min-height:100svh}
 .face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .front{transform:translateZ(.08px)}
 .back{transform:rotateY(180deg) translateZ(.08px)}
-.face img{width:100%;height:100%;object-fit:fill;display:block}
+.face img{position:absolute;height:100%;max-width:none;display:block}
 .hit{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;padding:0;touch-action:none;cursor:grab;z-index:10;outline:none}
 .hit:active{cursor:grabbing}
 .hit:focus-visible{outline:1px dashed #a48778}
@@ -31,75 +38,34 @@ body{display:grid;place-items:center;min-height:100svh}
 </head>
 <body>
 <main class="scene">
-<div class="art" id="art" aria-label="양면 종이 청첩장">
+<div class="art" id="art" aria-label="Double-sided folding artwork">
 <div class="card">
  <div class="panel" id="center"><div class="face front"><img alt="" draggable="false"></div><div class="face back"><img alt="" draggable="false"></div></div>
  <div class="panel" id="left"><div class="face front"><img alt="" draggable="false"></div><div class="face back"><img alt="" draggable="false"></div></div>
  <div class="panel" id="right"><div class="face front"><img alt="" draggable="false"></div><div class="face back"><img alt="" draggable="false"></div></div>
 </div>
-<button class="hit" id="leftHit" type="button" aria-label="왼쪽 펼치기"></button>
-<button class="hit" id="centerHit" type="button" aria-label="전체 펼치기" aria-keyshortcuts="F"></button>
-<button class="hit" id="rightHit" type="button" aria-label="오른쪽 펼치기"></button>
+<button class="hit" id="leftHit" type="button" aria-label="Unfold left side"></button>
+<button class="hit" id="centerHit" type="button" aria-label="Unfold both sides" aria-keyshortcuts="F"></button>
+<button class="hit" id="rightHit" type="button" aria-label="Unfold right side"></button>
 </div>
 </main>
+<button class="turn" id="turn" type="button" aria-keyshortcuts="F">
+ <svg width="32" height="28" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M3 13C4 5 21 3 28 10m-1-6 1 6-6 1M29 15C28 23 11 25 4 18m1 6-1-6 6-1"/>
+  <path d="M16 10v8" stroke-width="2.5"/>
+ </svg>
+ <span id="turnLabel">Show back</span>
+</button>
 <script>(()=>{
 "use strict";
 const $=id=>document.getElementById(id);
 const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
-const load=src=>new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img);img.src=src+"?v="+Date.now();});
-const canvas=(w,h)=>{const c=document.createElement("canvas");c.width=Math.round(w);c.height=Math.round(h);return c;};
-const axisX=(a,y)=>a[0][0]+(a[1][0]-a[0][0])*(y-a[0][1])/(a[1][1]-a[0][1]);
-const norm=(p,w,h)=>[p[0]*w,p[1]*h];
-function tile(img,x,w,h){
- const c=canvas(w,h);c.getContext("2d").drawImage(img,x,0,w,h,0,0,w,h);return c;
-}
-function bounds(c){
- const w=c.width,h=c.height,d=c.getContext("2d").getImageData(0,0,w,h).data;
- let minX=w,maxX=0,minY=h,maxY=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>30){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
- const m=Math.round(Math.min(w,h)*.025);
- const x=Math.max(0,minX-m),y=Math.max(0,minY-m);return{x,y,w:Math.min(w,maxX+m+1)-x,h:Math.min(h,maxY+m+1)-y};
-}
-function percent(x,max){return (x/max*100).toFixed(4)+"%";}
+function percent(x,max){return (x/max*100).toFixed(5)+"%";}
 function poly(points,w,h){return "polygon("+points.map(([x,y])=>percent(x,w)+" "+percent(y,h)).join(",")+")";}
-function detectGuide(img){
- const scale=Math.min(1,1800/img.height,2400/img.width);
- const w=Math.round(img.width*scale/2),h=Math.round(img.height*scale),c=canvas(w,h);
- const ctx=c.getContext("2d");
- ctx.drawImage(img,0,0,img.width/2,img.height,0,0,w,h);
- const data=ctx.getImageData(0,0,w,h).data,points=[];
- let left=w,right=0;
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const i=(y*w+x)*4;
-  if(data[i+3]>100&&data[i]>135&&data[i]-data[i+1]>70&&data[i]-data[i+2]>55){
-   points.push([x,y]);left=Math.min(left,x);right=Math.max(right,x);
-  }
- }
- const middle=(left+right)/2;
- return [points.filter(p=>p[0]<middle),points.filter(p=>p[0]>=middle)].map(line=>{
-  const first=line[0][1],last=line[line.length-1][1];
-  const point=y=>{
-   const row=line.filter(p=>p[1]===y);
-   return [row.reduce((sum,p)=>sum+p[0],0)/row.length/w,y/h];
-  };
-  return [point(first),point(last)];
- });
-}
-async function prepare(){
- const [img,guide]=await Promise.all([load("./artwork.png"),load("./guide.png")]);
- const foldAxes=detectGuide(guide);
- const rawW=Math.floor(img.width/2),rawH=img.height;
- const scale=Math.min(1,1500/rawH,1100/rawW);
- const full=canvas(Math.round(rawW*scale)*2,Math.round(rawH*scale));full.getContext("2d").drawImage(img,0,0,full.width,full.height);
- const w=full.width/2,h=full.height;
- const front=tile(full,0,w,h),rear=tile(full,w,w,h);
- const F=foldAxes.map(line=>line.map(p=>norm(p,w,h)));
- const crop=bounds(front);
- crop.x-=4;crop.y-=4;crop.w+=8;crop.h+=8;
- const fr=canvas(crop.w,crop.h),bk=canvas(crop.w,crop.h);
- fr.getContext("2d").drawImage(front,-crop.x,-crop.y);
- bk.getContext("2d").drawImage(rear,crop.x+crop.w-w,-crop.y);
- const W=fr.width,H=fr.height,L=F[0].map(([x,y])=>[x-crop.x,y-crop.y]),R=F[1].map(([x,y])=>[x-crop.x,y-crop.y]);
- const l0=axisX(L,0),l1=axisX(L,H),r0=axisX(R,0),r1=axisX(R,H);
+function prepare(){
+ const W=1748,H=2362;
+ const l0=674,l1=l0,r0=1158,r1=r0;
+ const L=[[l0,0],[l1,H]],R=[[r0,0],[r1,H]];
  const polys={
   left:[[0,0],[l0,0],[l1,H],[0,H]],
   center:[[l0,0],[r0,0],[r1,H],[l1,H]],
@@ -109,14 +75,20 @@ async function prepare(){
  const scene=art.parentElement;
  function resize(){const width=Math.min(scene.clientWidth,scene.clientHeight*W/H);art.style.width=width+"px";art.style.height=width*H/W+"px";}
  new ResizeObserver(resize).observe(scene);resize();
- const frontURL=fr.toDataURL("image/png"),backURL=bk.toDataURL("image/png");
  for(const part of ["left","center","right"]){
   const panel=$(part),clip=poly(polys[part],W,H);
   panel.querySelector(".front").style.clipPath=clip;
   const rearPoly=polys[part].map(([x,y])=>[W-x,y]);
   const rearFace=panel.querySelector(".back");rearFace.style.clipPath=poly(rearPoly,W,H);
   const frontImg=panel.querySelector(".front img"),rearImg=rearFace.querySelector("img");
-  frontImg.src=frontURL;rearImg.src=backURL;
+  frontImg.src=rearImg.src="./artwork.png";
+  frontImg.style.width="200%";
+  frontImg.style.left="0";
+  const [start,end]=({right:[1748,2337],center:[2337,2859],left:[2859,3496]})[part];
+  const x=W-polys[part][1][0],width=polys[part][1][0]-polys[part][0][0];
+  const scale=width/(end-start);
+  rearImg.style.width=percent(3496*scale,W);
+  rearImg.style.left=percent(x-start*scale,W);
  }
  const aL=[L[1][0]-L[0][0],L[1][1]-L[0][1]],aR=[R[1][0]-R[0][0],R[1][1]-R[0][1]];
  const axes={left:{p:L[0],v:aL},right:{p:R[0],v:aR}};
@@ -137,8 +109,9 @@ async function prepare(){
  };
  function render(){
   for(const side of ["left","right"]){
-   const degree=(side==="left"?1:-1)*180*(1-progress[side]);
-   const lift=(0.9+order.indexOf(side)*2.6)*(1-progress[side]);
+   const fold=1-progress[side];
+   const degree=(side==="left"?1:-1)*180*fold;
+   const lift=(0.9+order.indexOf(side)*2.6)*fold;
    $(side).style.setProperty("--angle",degree+"deg");
    $(side).style.setProperty("--lift",lift+"px");
   }
@@ -149,10 +122,12 @@ async function prepare(){
    if(visual!=="center"){
     const isOpen=progress[part]>.5;
     hit.setAttribute("aria-pressed",String(isOpen));
-    hit.setAttribute("aria-label", (visual==="left"?"왼쪽":"오른쪽")+(isOpen?" 접기":" 펼치기"));
-   }else hit.setAttribute("aria-label",progress.left===1&&progress.right===1?"전체 접기":"전체 펼치기");
+    hit.setAttribute("aria-label", (isOpen?"Fold ":"Unfold ")+visual+" side");
+   }else hit.setAttribute("aria-label",progress.left===1&&progress.right===1?"Fold both sides":"Unfold both sides");
   }
   art.classList.toggle("show-back",back);
+  $("turnLabel").textContent=back?"Show front":"Show back";
+  $("turn").setAttribute("aria-disabled",String(busy));
   art.classList.toggle("dragging",drag?.mode==="horizontal");
   art.setAttribute("aria-busy",String(busy));
  }
@@ -185,9 +160,12 @@ async function prepare(){
   });
  }
  function turnOver(){
-  run(async()=>{back=!back;render();await pause(670);});
+  run(async()=>{
+   back=!back;render();await pause(670);
+  });
  }
- art.addEventListener("keydown",e=>{
+ $("turn").onclick=turnOver;
+ document.addEventListener("keydown",e=>{
   if(e.key.toLowerCase()==="f"){e.preventDefault();turnOver();}
  });
  for(const visual of ["left","center","right"]){
@@ -254,3 +232,4 @@ prepare();
 </script>
 </body>
 </html>
+
